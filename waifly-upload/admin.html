@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#173f3a" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Административная панель каталога маршрутов Urale Roadbook." />
+    <title>Управление маршрутами — Urale Roadbook</title>
+    <link rel="stylesheet" href="styles.css?v=20261219-controlpoints1-cities1-multiroute1" />
+    <link rel="stylesheet" href="catalog.css?v=20261219-multiroute1" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Urale Roadbook — на главную">
+          <span class="brand-symbol" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img">
+              <path d="M7 25 14 7h4l7 18h-5l-1.4-4h-7.2L10 25H7Zm6.7-8h4l-2-6-2 6Z" />
+              <path d="M23 5h4v4h-4z" />
+            </svg>
+          </span>
+          <span class="brand-copy">URALE<span>ROADBOOK</span></span>
+        </a>
+        <nav class="topnav" aria-label="Навигация администратора">
+          <a href="catalog.html">Публичный каталог</a>
+          <a href="index.html">Основной маршрут</a>
+        </nav>
+        <div class="topbar-note"><span class="status-dot"></span> Только для владельца</div>
+      </header>
+
+      <main class="admin-main">
+        <section class="login-card" id="login-panel" aria-labelledby="login-title">
+          <p class="section-kicker">Административная панель</p>
+          <h1 id="login-title">Вход владельца</h1>
+          <p>Здесь вы можете добавлять маршруты, редактировать их и публиковать заявки посетителей.</p>
+          <form id="login-form" class="login-form">
+            <label class="form-field">
+              <span>Пароль администратора</span>
+              <input id="admin-password" type="password" required autocomplete="current-password" />
+            </label>
+            <button class="form-submit" type="submit">Войти</button>
+          </form>
+          <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+          <p class="login-hint">Пароль задаётся на сервере переменной <code>ROADBOOK_ADMIN_PASSWORD</code>.</p>
+        </section>
+
+        <section class="admin-panel" id="admin-panel" hidden aria-labelledby="admin-title">
+          <div class="admin-heading">
+            <div>
+              <p class="section-kicker">Управление контентом</p>
+              <h1 id="admin-title">Маршруты и заявки</h1>
+              <p>Новые заявки посетителей находятся наверху списка. Публикуйте только проверенные маршруты.</p>
+            </div>
+            <button class="admin-secondary-button" id="logout-button" type="button">Выйти</button>
+          </div>
+
+          <div class="admin-layout">
+            <section class="admin-list-panel" aria-labelledby="admin-list-title">
+              <div class="admin-list-heading">
+                <h2 id="admin-list-title">Все маршруты</h2>
+                <span id="admin-count">—</span>
+              </div>
+              <div class="admin-routes" id="admin-routes" aria-live="polite">
+                <p class="catalog-loading">Загружаем данные…</p>
+              </div>
+            </section>
+
+            <section class="admin-editor" aria-labelledby="editor-title">
+              <div class="admin-editor-heading">
+                <h2 id="editor-title">Новый маршрут</h2>
+                <button class="admin-text-button" id="cancel-edit" type="button" hidden>Отменить редактирование</button>
+              </div>
+              <form id="admin-route-form" class="route-form">
+                <div class="form-grid">
+                  <label class="form-field form-field-wide">
+                    <span>Название *</span>
+                    <input id="admin-title-input" name="title" type="text" required minlength="2" maxlength="160" />
+                  </label>
+                  <label class="form-field">
+                    <span>Начало *</span>
+                    <input id="admin-origin" name="origin" type="text" required minlength="2" maxlength="120" />
+                  </label>
+                  <label class="form-field">
+                    <span>Конец *</span>
+                    <input id="admin-destination" name="destination" type="text" required minlength="2" maxlength="120" />
+                  </label>
+                  <label class="form-field form-field-wide">
+                    <span>Описание *</span>
+                    <textarea id="admin-description" name="description" required minlength="10" maxlength="5000" rows="4"></textarea>
+                  </label>
+                  <label class="form-field form-field-wide">
+                    <span>Точки маршрута</span>
+                    <textarea id="admin-stops" name="stops" rows="4" maxlength="3000" placeholder="Каждую точку с новой строки"></textarea>
+                  </label>
+                  <label class="form-field">
+                    <span>Расстояние, км</span>
+                    <input id="admin-distance" name="distance_km" type="number" min="0.1" max="20000" step="0.1" />
+                  </label>
+                  <label class="form-field">
+                    <span>Время в пути</span>
+                    <input id="admin-duration" name="duration" type="text" maxlength="80" />
+                  </label>
+                  <label class="form-field">
+                    <span>Автор</span>
+                    <input id="admin-author" name="author_name" type="text" maxlength="120" />
+                  </label>
+                  <label class="form-field">
+                    <span>Контакт</span>
+                    <input id="admin-contact" name="contact" type="text" maxlength="200" />
+                  </label>
+                  <label class="form-field form-field-wide">
+                    <span>Ссылка на описание</span>
+                    <input id="admin-details-url" name="details_url" type="text" maxlength="500" />
+                  </label>
+                  <label class="form-field form-field-wide">
+                    <span>Ссылка на файлы маршрута</span>
+                    <input id="admin-export-url" name="export_url" type="text" maxlength="500" />
+                  </label>
+                  <label class="form-field form-field-wide">
+                    <span>Статус</span>
+                    <select id="admin-status" name="status">
+                      <option value="draft">Черновик</option>
+                      <option value="published">Опубликован</option>
+                      <option value="pending">На модерации</option>
+                      <option value="rejected">Отклонён</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button class="form-submit" id="save-route" type="submit">Сохранить маршрут</button>
+                  <p class="form-status" id="admin-form-status" role="status" aria-live="polite"></p>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>URALE / ROADBOOK</span>
+        <span>Данные заявок видны только администратору</span>
+        <span class="footer-links"><a href="catalog.html">Каталог</a> · <a href="index.html">Основной маршрут</a></span>
+      </footer>
+    </div>
+    <script src="admin.js?v=20261219-multiroute1"></script>
+  </body>
+</html>

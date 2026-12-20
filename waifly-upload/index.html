@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#173f3a" />
+    <meta
+      name="description"
+      content="Наглядный автомобильный маршрут из Чебоксар к Порогам, сухим водопадам и Большим Айским притёсам."
+    />
+    <title>Чебоксары → Южный Урал — дорожный дневник</title>
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=20261219-local5" />
+    <link rel="stylesheet" href="styles.css?v=20261219-controlpoints1-cities1-multiroute1" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Urale Roadbook — на главную">
+          <span class="brand-symbol" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img">
+              <path d="M7 25 14 7h4l7 18h-5l-1.4-4h-7.2L10 25H7Zm6.7-8h4l-2-6-2 6Z" />
+              <path d="M23 5h4v4h-4z" />
+            </svg>
+          </span>
+          <span class="brand-copy">URALE<span>ROADBOOK</span></span>
+        </a>
+        <nav class="topnav" aria-label="Основная навигация">
+          <a href="#route">Маршрут</a>
+          <a href="catalog.html">Все маршруты</a>
+          <a href="#navigation">Навигатор</a>
+          <a href="#plan">План поездки</a>
+          <a href="#fuel">АЗС</a>
+          <a href="#places">Питание / Ночёвки</a>
+        </nav>
+        <div class="topbar-note"><span class="status-dot"></span> Маршрут готов</div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span> Автомаршрут · Южный Урал</p>
+            <h1 id="page-title"><span class="hero-place">Чебоксары</span> <b>→</b> <span class="hero-place">старая ГЭС Пороги</span> <b>→</b> <span class="hero-place">река Ай</span></h1>
+            <p class="hero-description">
+              Маршрут к старой ГЭС, сухим водопадам и скалам над рекой Ай.
+              С дистанцией, временем в пути и понятной последовательностью остановок.
+            </p>
+            <div class="hero-tags" aria-label="Краткие характеристики">
+              <span>4 локации</span>
+              <span>на машине</span>
+              <span>возврат опционален</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <div class="mode-switch" role="group" aria-label="Вид маршрута">
+              <button class="mode-button" data-mode="ring" type="button">
+                <span class="mode-icon" aria-hidden="true">↻</span>
+                <span><strong>Кольцо</strong><small>с возвратом в Чебоксары</small></span>
+              </button>
+              <button class="mode-button is-active" data-mode="oneway" type="button">
+                <span class="mode-icon" aria-hidden="true">→</span>
+                <span><strong>Только туда</strong><small>до Айских притёсов</small></span>
+              </button>
+            </div>
+            <button class="text-button" id="reset-map" type="button">
+              <span aria-hidden="true">⌖</span> Показать весь маршрут
+            </button>
+          </div>
+          <div class="hero-contour" aria-hidden="true"></div>
+        </section>
+
+        <section class="stats-grid" aria-label="Сводка по маршруту">
+          <article class="stat-card stat-card-primary">
+            <div class="stat-label">Общая дистанция <span class="stat-icon">↔</span></div>
+            <strong class="stat-value" id="total-distance">996 <small>км</small></strong>
+            <p>примерно, по дорогам</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">Чистое время в дороге <span class="stat-icon">◷</span></div>
+            <strong class="stat-value" id="total-driving">14 ч 45 мин</strong>
+            <p>без пробок и остановок</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">С остановками <span class="stat-icon">☕</span></div>
+            <strong class="stat-value" id="total-real">18–22 ч</strong>
+            <p>с перерывами и осмотром</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">Рекомендуемый темп <span class="stat-icon">▦</span></div>
+            <strong class="stat-value" id="total-days">2 дня</strong>
+            <p id="days-caption">с ночёвкой на месте</p>
+          </article>
+        </section>
+
+        <section class="workspace" id="route" aria-label="Интерактивный маршрут">
+          <div class="map-card">
+            <div class="card-header map-header">
+              <div>
+                <p class="section-kicker">Визуальный маршрут</p>
+                <h2 id="map-title">Только туда</h2>
+              </div>
+              <div class="map-legend" aria-label="Обозначения на карте">
+                <span><i class="legend-line"></i> дорога</span>
+                <span><i class="legend-pin"></i> точка маршрута</span>
+                <span><i class="legend-city">★</i> город на пути</span>
+                <span><i class="legend-place legend-place-meal">П</i> питание</span>
+                <span><i class="legend-place legend-place-stay">Н</i> ночёвка</span>
+                <span><i class="legend-place legend-place-approx">?</i> примерно</span>
+              </div>
+            </div>
+            <div class="map-stage">
+              <div id="map" class="map is-hidden" aria-label="Интерактивная карта с маршрутом и городами на пути"></div>
+              <div id="schematic-map" class="schematic-map" aria-label="Схема маршрута и крупных городов на пути">
+                <svg id="schematic-svg" viewBox="0 0 900 500" role="img" aria-label="Схематичный маршрут и города на пути"></svg>
+                <div id="schematic-legend" class="schematic-legend"></div>
+              </div>
+            </div>
+            <div class="return-map-legend" id="return-map-legend" aria-label="Цвета вариантов возврата" hidden>
+              <span class="return-legend-title">Возврат:</span>
+              <span data-return-legend="fastest"><i class="legend-line legend-line-fastest"></i> быстрый</span>
+              <span data-return-legend="shortest"><i class="legend-line legend-line-shortest"></i> короткий</span>
+              <span class="return-legend-hint">оба варианта показаны</span>
+            </div>
+            <div class="map-footer">
+              <span class="map-status" id="map-status"><span class="status-dot"></span> Схема маршрута · локальный режим</span>
+              <div class="map-actions">
+                <button class="small-button" id="local-view" type="button">Локальные точки</button>
+                <button class="small-button is-active" id="view-toggle" type="button" aria-pressed="true">Карта</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="route-panel" aria-label="Последовательность остановок">
+            <div class="card-header route-panel-header">
+              <div>
+                <p class="section-kicker">Последовательность</p>
+                <h2>Точки маршрута</h2>
+              </div>
+              <span class="route-count" id="route-count">05</span>
+            </div>
+            <ol class="route-list" id="route-list"></ol>
+            <div class="route-note">
+              <span class="note-icon" aria-hidden="true">!</span>
+              <p><strong>Важно:</strong> финальные километры могут быть грунтовыми. Проверьте съезды и состояние дорог перед выездом.</p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="checkpoint-section" id="control-points" aria-labelledby="checkpoint-title">
+          <div class="checkpoint-heading">
+            <div>
+              <p class="section-kicker">Контрольные точки · 05</p>
+              <h2 id="checkpoint-title">Что увидеть по пути</h2>
+            </div>
+            <p>Описание и фотографии каждой остановки — чтобы представить маршрут до выезда.</p>
+          </div>
+
+          <div class="checkpoint-grid">
+            <article class="checkpoint-card" id="checkpoint-cheboksary">
+              <div class="checkpoint-photo">
+                <img src="assets/control-points/cheboksary.jpg" alt="Панорама центра Чебоксар над Волгой" width="960" height="640" loading="eager" decoding="async">
+                <span class="checkpoint-number" aria-hidden="true">01</span>
+              </div>
+              <div class="checkpoint-body">
+                <p class="checkpoint-place">Старт · Чувашская Республика</p>
+                <h3>Чебоксары</h3>
+                <p>Чебоксары — столица Чувашской Республики и начальная точка путешествия. Перед выездом стоит проверить машину, запланировать ночёвку и заложить время на длинный перегон. На пути обычно встречаются Казань, Набережные Челны и Уфа; после Уфы маршрут продолжает к Саткинскому району через М-5 и местные съезды. Навигатор может предложить иной вариант, поэтому перед выездом сверьте координаты и состояние дорог.</p>
+                <p class="checkpoint-credit">Фото: <a href="https://commons.wikimedia.org/wiki/File:Cheboksary._View_of_downtown.jpg" target="_blank" rel="noopener">Bestalex / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · обрезано и изменён размер; производная — под той же лицензией</p>
+              </div>
+            </article>
+
+            <article class="checkpoint-card" id="checkpoint-porogi">
+              <div class="checkpoint-photo">
+                <img src="assets/control-points/porogi.jpg" alt="Водосброс и водопад на плотине ГЭС «Пороги»" width="720" height="480" loading="eager" decoding="async">
+                <span class="checkpoint-number" aria-hidden="true">02</span>
+              </div>
+              <div class="checkpoint-body">
+                <p class="checkpoint-place">Саткинский район · река Большая Сатка</p>
+                <h3>ГЭС «Пороги»</h3>
+                <p>ГЭС «Пороги» — исторический гидроузел на реке Большая Сатка в Саткинском районе, пущенный в 1910 году. Плотина, водосбросы и старое здание станции показывают, как работала малая гидроэлектростанция. Осматривайте комплекс только в разрешённых местах: рядом вода и старые конструкции, а доступ на гребень и в здания может быть ограничен. Перед походом к воде проверьте местные правила.</p>
+                <p class="checkpoint-credit">Кадр из видеоматериала маршрута · обрезан</p>
+              </div>
+            </article>
+
+            <article class="checkpoint-card" id="checkpoint-kilns">
+              <div class="checkpoint-photo">
+                <img src="assets/control-points/mezhovoy-kilns.jpg" alt="Кирпичные шахтные печи у Межевого" width="720" height="480" loading="eager" decoding="async">
+                <span class="checkpoint-number" aria-hidden="true">03</span>
+              </div>
+              <div class="checkpoint-body">
+                <p class="checkpoint-place">Межевая / Парамоновка</p>
+                <h3>Печи у Межевого</h3>
+                <p>Печи у Межевого находятся около Парамоновки, у дороги из Сатки в Межевой. Кирпичные шахтные сооружения использовались для обжига известняка: топливо и известняк укладывались слоями, а воздух поступал через отверстия внизу. Вытянутая бутылеобразная форма и надпись «1961» на одной из труб помогают представить технологию и дату постройки. Это интересная остановка для любителей промышленной истории; осматривайте конструкции осторожно.</p>
+                <p class="checkpoint-credit">Кадр из видеоматериала маршрута · обрезан</p>
+              </div>
+            </article>
+
+            <article class="checkpoint-card" id="checkpoint-waterfalls">
+              <div class="checkpoint-photo">
+                <img src="assets/control-points/dry-waterfalls.jpg" alt="Каменные ступени сухого каскада Алексеевского лога" width="720" height="480" loading="eager" decoding="async">
+                <span class="checkpoint-number" aria-hidden="true">04</span>
+              </div>
+              <div class="checkpoint-body">
+                <p class="checkpoint-place">Алексеевский лог · река Ай</p>
+                <h3>Сухие водопады</h3>
+                <p>Сухие водопады находятся в Алексеевском логе между Большими и Малыми притёсами. В обычное время здесь виден сухой каскад с каменными ступенями и небольшим озерцом; перепад высот и форма каскада делают место похожим на природную лестницу. Вода появляется при таянии снега или после продолжительных дождей, поэтому летний и весенний вид сильно различаются. Не рассчитывайте на постоянный водопад и проверьте погоду перед походом.</p>
+                <p class="checkpoint-credit">Кадр из видеоматериала маршрута · обрезан</p>
+              </div>
+            </article>
+
+            <article class="checkpoint-card" id="checkpoint-ritesy">
+              <div class="checkpoint-photo">
+                <img src="assets/control-points/big-aiskie-ritesy.jpg" alt="Скалы Больших Айских притёсов над рекой Ай" width="720" height="480" loading="eager" decoding="async">
+                <span class="checkpoint-number" aria-hidden="true">05</span>
+              </div>
+              <div class="checkpoint-body">
+                <p class="checkpoint-place">Финиш · река Ай</p>
+                <h3>Большие Айские притёсы</h3>
+                <p>Большие Айские притёсы — финальная природная точка маршрута на реке Ай. Скалы образуют протяжённый каньон с панорамами на воду и лесистые берега; отсюда хорошо представить масштаб долины. К краю обрыва подходите осторожно: грунт может быть неустойчивым, а ограждений может не быть. Не спускайтесь без специального снаряжения и держите детей рядом.</p>
+                <p class="checkpoint-credit">Кадр из видеоматериала маршрута · обрезан</p>
+              </div>
+            </article>
+          </div>
+          <p class="checkpoint-note">Фотографии показывают объект в разное время и не фиксируют текущие условия посещения. Перед осмотром проверьте местные правила и состояние дорог.</p>
+        </section>
+
+        <section class="info-grid" id="plan" aria-label="План поездки">
+          <article class="info-card route-directions">
+            <div class="info-card-heading">
+              <span class="info-icon" aria-hidden="true">⌁</span>
+              <div><p class="section-kicker">Как ехать</p><h2>Основная логистика</h2></div>
+            </div>
+            <p class="info-lead">Магистральная часть обычно проходит через Казань, Набережные Челны и Уфу, затем по М-5 и местным съездам.</p>
+            <div class="road-chain" aria-label="Основные города на маршруте">
+              <span>Чебоксары</span><b>→</b><span>Казань</span><b>→</b><span>Набережные Челны</span><b>→</b><span>Уфа</span><b>→</b><span>Южный Урал</span>
+            </div>
+            <p class="muted-copy">Навигатор может предложить другой съезд. Ориентируйтесь на точки «Пороги», «Парамоновка» и «Большие Айские притёсы».</p>
+          </article>
+
+          <article class="info-card day-plan">
+            <div class="info-card-heading">
+              <span class="info-icon" aria-hidden="true">▦</span>
+              <div><p class="section-kicker">План поездки</p><h2>Вариант с возвратом · 3 дня</h2></div>
+            </div>
+            <div class="day-row"><span class="day-number">01</span><div><strong>Чебоксары → Уфа</strong><p>Длинный перегон, ночёвка в Уфе или Сатке.</p></div><span class="day-distance">~694 км</span></div>
+            <div class="day-row"><span class="day-number">02</span><div><strong>Пороги → печи → водопады → притёсы</strong><p>Локальный контур с осмотром каждой точки.</p></div><span class="day-distance">~48 км</span></div>
+            <div class="day-row"><span class="day-number">03</span><div><strong>Айские притёсы → Чебоксары</strong><p>Обратный перегон с остановками по пути.</p></div><span class="day-distance" id="return-day-distance">~919,5 км</span></div>
+          </article>
+        </section>
+
+        <section class="navigation-export" id="navigation" aria-labelledby="navigation-title">
+          <div class="navigation-export-heading">
+            <div>
+              <p class="section-kicker">Навигатор и файлы</p>
+              <h2 id="navigation-title">Открыть маршрут в навигаторе</h2>
+            </div>
+            <p>Ссылки передают контрольные точки в нужном порядке. GPX и KML содержат также упрощённый OSRM-трек для импорта в Конструктор карт Яндекс.</p>
+          </div>
+
+          <div class="navigation-export-panel">
+            <div class="navigation-export-toolbar">
+              <label class="navigation-route-picker" for="navigation-route">Вариант для экспорта
+                <select id="navigation-route"></select>
+              </label>
+              <p id="navigation-route-summary" aria-live="polite"></p>
+            </div>
+
+            <div class="navigation-link-grid" aria-label="Ссылки на построение маршрута">
+              <a class="navigation-link navigation-link-yandex" id="navigation-yandex-maps" target="_blank" rel="noopener">
+                <span>Яндекс Карты</span><small>HTTPS · построить маршрут ↗</small>
+              </a>
+              <a class="navigation-link navigation-link-yandex" id="navigation-yandex-navigator">
+                <span>Яндекс Навигатор</span><small>deeplink · возможны ограничения для сайта</small>
+              </a>
+              <a class="navigation-link navigation-link-dgis" id="navigation-dgis" target="_blank" rel="noopener">
+                <span>2ГИС Navigator</span><small>HTTPS · приложение или веб-версия ↗</small>
+              </a>
+            </div>
+            <p class="navigation-caveat">Ссылки на навигаторы содержат только контрольные точки, а не сохранённый OSRM-трек. У альтернатив с одинаковым порядком остановок ссылки совпадают, а различается трек в GPX/KML. Прямую загрузку GPX/KML в оба навигатора не заявляем: подтверждённый импорт таких файлов — в Конструктор карт Яндекс.</p>
+
+            <div class="navigation-download-grid" aria-label="Скачать файлы маршрута">
+              <a class="navigation-download" id="navigation-download-gpx" download>
+                <span>GPX</span><small>для Конструктора · точки + трек</small><b>Скачать ↓</b>
+              </a>
+              <a class="navigation-download" id="navigation-download-kml" download>
+                <span>KML</span><small>для Конструктора · метки + линия</small><b>Скачать ↓</b>
+              </a>
+              <a class="navigation-download" id="navigation-download-csv" download>
+                <span>CSV</span><small>координаты для ручного ввода</small><b>Скачать ↓</b>
+              </a>
+            </div>
+
+            <div class="navigation-points-wrap">
+              <h3>Порядок точек в ссылках</h3>
+              <ol class="navigation-points" id="navigation-points"></ol>
+            </div>
+          </div>
+
+          <div class="navigation-instructions">
+            <article class="navigation-instruction">
+              <span class="navigation-instruction-index">01</span>
+              <h3>Яндекс Навигатор</h3>
+              <ol>
+                <li>Нажмите «Яндекс Навигатор»: ссылка передаёт составной маршрут с началом, промежуточными точками и финишем; приложение должно быть установлено.</li>
+                <li>Яндекс требует ключ доступа для запуска мобильного приложения по ссылке со стороннего сайта. Без подписи возможны ограничения; если deeplink не сработал, используйте «Яндекс Карты» и отправьте построенный маршрут на телефон.</li>
+              </ol>
+              <a href="https://yandex.ru/dev/navigator/doc/ru/concepts/navigator-url-params" target="_blank" rel="noopener">Документация Яндекс Навигатора ↗</a>
+            </article>
+            <article class="navigation-instruction">
+              <span class="navigation-instruction-index">02</span>
+              <h3>2ГИС Navigator</h3>
+              <ol>
+                <li>Нажмите «2ГИС Navigator». Официальная HTTPS-ссылка откроет приложение или веб-версию 2ГИС.</li>
+                <li>Проверьте все точки и порядок, затем нажмите «Поехали». Для кольца передаётся семь промежуточных точек — в пределах официального ограничения восьми.</li>
+              </ol>
+              <a href="https://help.2gis.ru/question/razrabotchikam-zapusk-ideystviya-vmobilnom-prilozhenii-cherez-deeplink" target="_blank" rel="noopener">Документация deeplink 2ГИС ↗</a>
+            </article>
+            <article class="navigation-instruction">
+              <span class="navigation-instruction-index">03</span>
+              <h3>Конструктор карт Яндекс</h3>
+              <ol>
+                <li>Скачайте GPX или KML и откройте Конструктор карт Яндекс.</li>
+                <li>Нажмите «К импорту», создайте новую карту и выберите файл. Импорт возможен только на новую карту.</li>
+                <li>GPX импортирует метки, routes и tracks; KML — метки и линии. Это отдельный импорт в Конструктор, а не подтверждение прямой загрузки GPX/KML в Навигатор.</li>
+              </ol>
+              <a href="https://yandex.ru/maps-api/docs/constructor/concept/markers_5.html" target="_blank" rel="noopener">Правила импорта в Конструктор ↗</a>
+            </article>
+          </div>
+        </section>
+
+        <section class="safety-section" id="safety" aria-labelledby="safety-title">
+          <div class="safety-heading">
+            <div>
+              <p class="section-kicker">Перед выездом</p>
+              <h2 id="safety-title">Опасные участки и причины</h2>
+            </div>
+            <p>Это предупреждения о типичных рисках, а не подтверждение текущих закрытий. Состояние дороги и правила посещения нужно проверять перед поездкой.</p>
+          </div>
+          <div class="safety-grid">
+            <article class="safety-card">
+              <div class="safety-card-top"><span class="safety-index">01</span><span class="safety-kind">Дорога</span></div>
+              <h3>Последние километры к водопадам и притёсам</h3>
+              <p class="safety-reason"><strong>Причина:</strong> грунтовая дорога может быть узкой, размытой или скользкой после дождя и зимой. Точный съезд зависит от погоды.</p>
+              <p class="safety-action"><strong>Что сделать:</strong> проверьте свежие отзывы и навигатор; при сомнении не заезжайте дальше.</p>
+              <a class="safety-source" href="https://visitsatka.ru/node/17682" target="_blank" rel="noopener">Описание грунтового съезда ↗</a>
+            </article>
+            <article class="safety-card">
+              <div class="safety-card-top"><span class="safety-index">02</span><span class="safety-kind">Пороги</span></div>
+              <h3>Плотина и старые сооружения</h3>
+              <p class="safety-reason"><strong>Причина:</strong> рядом вода и старая гидротехническая конструкция. В публикации от 28.04.2026 указан запрет входа на гребень плотины и в здания.</p>
+              <p class="safety-action"><strong>Что сделать:</strong> не заходите за знаки и ограждения, не спускайтесь к воде; правила уточните на месте.</p>
+              <a class="safety-source" href="https://govoritsatka.ru/articles/sos-porogi-v-bede-pochemu-turisty-razocharovany-a-mestnye-prosyat-pomoschi" target="_blank" rel="noopener">Источник об ограничениях ↗</a>
+            </article>
+            <article class="safety-card">
+              <div class="safety-card-top"><span class="safety-index">03</span><span class="safety-kind">Река Ай</span></div>
+              <h3>Айские притёсы: край обрыва</h3>
+              <p class="safety-reason"><strong>Причина:</strong> отвесные скалы, неустойчивый грунт и возможное осыпание камней; ограждений может не быть.</p>
+              <p class="safety-action"><strong>Что сделать:</strong> не подходите близко к краю и держите детей рядом; без специального снаряжения не поднимайтесь.</p>
+              <a class="safety-source" href="https://hornews.com/dialogue/eskuchnyj_putevoditel_po_eljabinskoj_oblasti_ot_oroshix_novostej_jskie_pritesy/" target="_blank" rel="noopener">Обзор рисков места ↗</a>
+            </article>
+            <article class="safety-card">
+              <div class="safety-card-top"><span class="safety-index">04</span><span class="safety-kind">Водопады</span></div>
+              <h3>Сухие водопады: крутой спуск</h3>
+              <p class="safety-reason"><strong>Причина:</strong> тропа крутая и скользкая после дождя; весной и после ливней здесь может быть сильный поток воды.</p>
+              <p class="safety-action"><strong>Что сделать:</strong> наденьте обувь с нескользящей подошвой; в дождь и при паводке лучше отложить посещение.</p>
+              <a class="safety-source" href="https://travelernotes.ru/places/ural/obj/ai_river/suhie-vodopady.php" target="_blank" rel="noopener">Рекомендации по тропе ↗</a>
+            </article>
+          </div>
+          <p class="safety-footer"><strong>Ещё один риск — усталость на длинных перегонах.</strong> Делайте остановки и не планируйте незнакомые съезды ночью или при плохой видимости.</p>
+        </section>
+
+        <section class="calculator-section" id="calculator" aria-labelledby="calculator-title">
+          <div class="calculator-heading">
+            <div>
+              <p class="section-kicker">Онлайн-расчёт</p>
+              <h2 id="calculator-title">Сколько будет стоить поездка</h2>
+            </div>
+            <p>Введите свои данные и получите примерную цену на одного человека. Для минимума укажите минимальные цены — калькулятор сам не выбирает тарифы.</p>
+          </div>
+          <form class="calculator-form" id="cost-calculator">
+            <div class="calculator-fields">
+              <label class="calc-field">Маршрут
+                <select id="calc-route">
+                  <option value="995.9" data-days="2" data-nights="1">Только туда · 995,9 км</option>
+                  <option value="1915.3996" data-days="3" data-nights="2">Кольцо · быстрый возврат · 1915,4 км</option>
+                  <option value="1913.9342" data-days="3" data-nights="2">Кольцо · короткий возврат · 1913,9 км</option>
+                </select>
+              </label>
+              <label class="calc-field">Людей
+                <input id="calc-people" type="number" min="1" step="1" value="2" inputmode="numeric">
+              </label>
+              <label class="calc-field">Дней
+                <input id="calc-days" type="number" min="1" step="1" value="2" inputmode="numeric">
+              </label>
+              <label class="calc-field">Ночей
+                <input id="calc-nights" type="number" min="0" step="1" value="1" inputmode="numeric">
+              </label>
+              <label class="calc-field">Расход, л/100 км
+                <input id="calc-consumption" type="number" min="0.1" step="0.1" value="8" inputmode="decimal">
+              </label>
+              <label class="calc-field">Топливо, ₽/л
+                <input id="calc-fuel-price" type="number" min="0" step="0.1" value="70" inputmode="decimal">
+              </label>
+              <label class="calc-field">Завтрак, ₽/чел./приём
+                <input id="calc-breakfast" type="number" min="0" step="10" value="160" inputmode="decimal" placeholder="не учитывать">
+              </label>
+              <label class="calc-field">Обед, ₽/чел./приём
+                <input id="calc-lunch" type="number" min="0" step="10" value="300" inputmode="decimal" placeholder="не учитывать">
+              </label>
+              <label class="calc-field">Ужин, ₽/чел./приём
+                <input id="calc-dinner" type="number" min="0" step="10" value="349" inputmode="decimal" placeholder="не учитывать">
+              </label>
+              <label class="calc-field">Жильё, ₽/ночь
+                <input id="calc-lodging" type="number" min="0" step="50" value="2400" inputmode="decimal" placeholder="не учитывать">
+              </label>
+              <label class="calc-field">Единица жилья
+                <select id="calc-lodging-unit">
+                  <option value="room">за номер</option>
+                  <option value="person">на человека</option>
+                </select>
+              </label>
+              <label class="calc-field">Вход, ₽/чел./поездку
+                <input id="calc-entry-person" type="number" min="0" step="50" value="0" inputmode="decimal" placeholder="не учитывать">
+              </label>
+              <label class="calc-field">Платный въезд, ₽/машину
+                <input id="calc-entry-vehicle" type="number" min="0" step="50" value="0" inputmode="decimal" placeholder="не учитывать">
+              </label>
+            </div>
+            <div class="calculator-source-pickers meal-source-pickers" aria-label="Завтрак, обед и ужин">
+              <label class="calc-source-picker">Завтрак: заведение или своё
+                <select id="calc-breakfast-source">
+                  <option value="custom">Своё значение</option>
+                </select>
+              </label>
+              <label class="calc-source-picker">Обед: заведение или своё
+                <select id="calc-lunch-source">
+                  <option value="custom">Своё значение</option>
+                </select>
+              </label>
+              <label class="calc-source-picker">Ужин: заведение или своё
+                <select id="calc-dinner-source">
+                  <option value="custom">Своё значение</option>
+                </select>
+              </label>
+            </div>
+            <div class="calculator-source-notes meal-source-notes">
+              <div class="calc-source-note" id="breakfast-source-note"></div>
+              <div class="calc-source-note" id="lunch-source-note"></div>
+              <div class="calc-source-note" id="dinner-source-note"></div>
+            </div>
+            <div class="calculator-source-pickers lodging-source-picker">
+              <label class="calc-source-picker">Жильё: гостиница, машина или своё
+                <select id="calc-lodging-source">
+                  <option value="custom">Своё значение</option>
+                </select>
+              </label>
+            </div>
+            <div class="calculator-source-notes lodging-source-notes">
+              <div class="calc-source-note" id="lodging-source-note"></div>
+            </div>
+            <div class="calculator-extras" aria-label="Дополнительные расходы">
+              <div class="calculator-source-pickers extras-source-pickers">
+                <label class="calc-source-picker">Парковка: не учитывать или своё
+                  <select id="calc-parking-source">
+                    <option value="none">Не учитывать</option>
+                    <option value="custom">Своё значение</option>
+                  </select>
+                </label>
+                <label class="calc-source-picker">Аттракцион: не учитывать или своё
+                  <select id="calc-activity-source">
+                    <option value="none">Не учитывать</option>
+                    <option value="custom">Своё значение</option>
+                  </select>
+                </label>
+              </div>
+              <div class="calculator-fields calculator-extras-fields">
+                <label class="calc-field">Парковка, ₽/машину/сутки (ручной расчёт)
+                  <input id="calc-parking" type="number" min="0" step="50" value="0" inputmode="decimal" placeholder="не учитывать">
+                </label>
+                <label class="calc-field">Аттракцион, ₽/чел./посещение (ручной расчёт)
+                  <input id="calc-activity" type="number" min="0" step="100" value="0" inputmode="decimal" placeholder="не учитывать">
+                </label>
+              </div>
+              <div class="calculator-source-notes extras-source-notes">
+                <div class="calc-source-note" id="parking-source-note"></div>
+                <div class="calc-source-note" id="activity-source-note"></div>
+              </div>
+              <p class="calculator-extras-note">Официальные цены парковки и аттракционов не подставляются автоматически: тарифы и единица цены аттракциона нужно подтвердить. Ручной расчёт парковки — за машину × дни, аттракциона — за человека × люди за одно посещение. Это не общий вход на маршрут. Источники для проверки: <a href="https://satturn.ru/kemping" target="_blank" rel="noopener">Саттурн</a>, <a href="https://grifon-satka.ru/" target="_blank" rel="noopener">Грифон</a>.</p>
+            </div>
+            <div class="calculator-form-footer">
+              <p>Каждый приём пищи считается один раз в день: цена × люди × дни. Жильё — за номер или на человека. Вход считается один раз за поездку: цена × люди; въезд — один раз за один автомобиль. Для входа и въезда пустое поле или 0 ₽ не добавляют расходы.</p>
+              <button class="small-button" id="calc-reset" type="reset">Сбросить</button>
+            </div>
+          </form>
+          <div class="calculator-result" aria-live="polite">
+            <div class="calculator-result-main">
+              <div>
+                <span class="calculator-result-label">Примерная цена на человека</span>
+                <strong id="calc-per-person">—</strong>
+              </div>
+              <p id="calc-total"></p>
+            </div>
+            <div class="calculator-breakdown" id="calc-breakdown"></div>
+          </div>
+          <p class="calculator-note"><strong>Завтрак, обед и ужин считаются отдельно; источники указаны рядом с каждым полем.</strong> Цены питания и жилья взяты с подтверждённых источников; у заведений без точной цены нужно ввести свою. «Ночёвка в машине» = 0 ₽ без платной стоянки. Вход, въезд, парковка и аттракцион — ручные суммы или допущения, не подтверждённые тарифы. Цены динамические, проверьте их перед поездкой. Расход и цена топлива — примерные допущения. Расчёт округлён до рубля.</p>
+        </section>
+
+        <section class="return-comparison" aria-labelledby="return-title">
+          <div class="return-comparison-heading">
+            <div>
+              <p class="section-kicker">Большие Айские притёсы → Чебоксары</p>
+              <h2 id="return-title">Два варианта возвращения</h2>
+            </div>
+            <p>Сравнение двух альтернатив OSRM: не гарантия глобального минимума, а оценка для выбранных координат.</p>
+          </div>
+          <div class="return-options-list" id="return-options-list" aria-label="Варианты возврата"></div>
+          <div class="return-assumptions">
+            <p><strong>Допущения:</strong> расстояние и время приблизительные, без пробок, остановок и учёта состояния дорог. Финальные километры могут быть грунтовыми.</p>
+            <p>Выбор включает режим «С возвратом» и выделяет вариант. На карте оба возврата показаны одновременно: быстрый — синим, короткий — фиолетовым пунктиром. Локальная схема остаётся схемой остановок, а не картой дорог.</p>
+            <a href="https://router.project-osrm.org/route/v1/driving/58.69209,55.15447;47.2489,56.1439?overview=simplified&amp;geometries=geojson&amp;steps=false&amp;alternatives=true" target="_blank" rel="noopener">Исходный запрос OSRM с двумя вариантами ↗</a>
+          </div>
+        </section>
+
+        <section class="fuel-section" id="fuel" aria-labelledby="fuel-title">
+          <div class="fuel-heading">
+            <div>
+              <p class="section-kicker">Заправки · подборка по топливу</p>
+              <h2 id="fuel-title">АЗС вдоль маршрута</h2>
+              <p>Восемь кандидатов для жидкого топлива, пропана и метана. Подборка не гарантирует совместимость с конкретной машиной: характеристики авто и его бака не указаны.</p>
+            </div>
+            <span class="fuel-count" id="fuel-count">8 точек</span>
+          </div>
+          <div class="fuel-notice">
+            <strong>Проверьте перед заправкой:</strong> топливо, его тип, работу колонки и въезд с трассы. Адреса и координаты взяты из карточек 2ГИС 19.12.2026; цены, очередь и наличие меняются.
+            <span>Пропан и метан — разные виды газа. Обобщённое «Газ» в источнике не приравнено к конкретному типу.</span>
+            <span>Без модели машины, расхода и объёма бака расчёт запаса хода не делается.</span>
+          </div>
+          <div class="fuel-toolbar" aria-label="Фильтр топлива">
+            <button type="button" class="fuel-filter is-active" data-fuel-filter="all" aria-pressed="true">Все точки <span>8</span></button>
+            <button type="button" class="fuel-filter" data-fuel-filter="petrol" aria-pressed="false">Бензин <span>8</span></button>
+            <button type="button" class="fuel-filter" data-fuel-filter="ai92" aria-pressed="false">АИ-92 <span>8</span></button>
+            <button type="button" class="fuel-filter" data-fuel-filter="ai95" aria-pressed="false">АИ-95 <span>8</span></button>
+            <button type="button" class="fuel-filter" data-fuel-filter="diesel" aria-pressed="false">ДТ <span>8</span></button>
+            <button type="button" class="fuel-filter" data-fuel-filter="propane" aria-pressed="false">Пропан <span>4</span></button>
+            <button type="button" class="fuel-filter" data-fuel-filter="methane" aria-pressed="false">Метан <span>2</span></button>
+          </div>
+          <div class="fuel-grid" id="fuel-list" aria-live="polite"></div>
+        </section>
+
+        <section class="places-section" id="places" aria-labelledby="places-title">
+          <div class="places-heading">
+            <div>
+              <p class="section-kicker">Справочник по маршруту</p>
+              <h2 id="places-title">Питание / Ночёвки</h2>
+              <p>Кандидаты для остановок по пути. Координаты видны на карте и на схеме; карточки содержат цены, график, отзывы и источники фотографий.</p>
+          </div>
+          <div class="places-legend" aria-label="Обозначения точек питания и ночёвок">
+
+              <span><i class="legend-place legend-place-meal">П</i> питание</span>
+              <span><i class="legend-place legend-place-stay">Н</i> ночёвка</span>
+              <span><i class="legend-place legend-place-approx">?</i> приблизительно</span>
+            </div>
+          </div>
+          <div class="places-notice">
+            <strong>Как читать данные:</strong> информация проверена 19.12.2026, но цены, рейтинги и график динамических источников могут меняться.
+            Отзывы — сообщения гостей, а не подтверждённые факты. Старые тарифы и рейтинги помечены как старые; недоступные данные указаны прямо в карточке.
+            Фотографии открываются по ссылке на исходную галерею; локальных копий не используется.
+          </div>
+          <div class="places-grid" id="places-list" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>URALE / ROADBOOK</span>
+        <span>Ориентировочный маршрут · проверьте дороги перед поездкой</span>
+        <span class="footer-links"><a href="catalog.html">Каталог маршрутов</a> · <a href="admin.html">Админ-панель</a></span>
+        <span>2026</span>
+      </footer>
+    </div>
+
+    <script src="vendor/leaflet/leaflet.js?v=20261219-local5"></script>
+    <script src="route-data.js?v=20261219-local5"></script>
+    <script src="places-data.js?v=20261219-cost2"></script>
+    <script src="fuel-data.js?v=20261219-fuel1"></script>
+    <script src="cost-data.js?v=20261219-cost7"></script>
+    <script src="routes/manifest.js?v=20261219-exports1"></script>
+    <script src="app.js?v=20261219-local5-exports1-cities1"></script>
+  </body>
+</html>

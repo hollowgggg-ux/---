@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#173f3a" />
+    <meta name="description" content="Публичный каталог автомобильных маршрутов Урала и форма предложения нового маршрута." />
+    <title>Маршруты Урала — Urale Roadbook</title>
+    <link rel="stylesheet" href="styles.css?v=20261219-controlpoints1-cities1-multiroute1" />
+    <link rel="stylesheet" href="catalog.css?v=20261219-multiroute1" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Urale Roadbook — на главную">
+          <span class="brand-symbol" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img">
+              <path d="M7 25 14 7h4l7 18h-5l-1.4-4h-7.2L10 25H7Zm6.7-8h4l-2-6-2 6Z" />
+              <path d="M23 5h4v4h-4z" />
+            </svg>
+          </span>
+          <span class="brand-copy">URALE<span>ROADBOOK</span></span>
+        </a>
+        <nav class="topnav" aria-label="Основная навигация">
+          <a href="index.html">Основной маршрут</a>
+          <a href="#submit-route">Предложить маршрут</a>
+        </nav>
+        <div class="topbar-note"><span class="status-dot"></span> Каталог маршрутов</div>
+      </header>
+
+      <main class="catalog-main">
+        <section class="catalog-hero" aria-labelledby="catalog-title">
+          <div>
+            <p class="eyebrow"><span></span> Маршруты для путешествий</p>
+            <h1 id="catalog-title">Выберите свой маршрут</h1>
+            <p>Здесь собраны опубликованные направления. Вы также можете предложить новый маршрут — после проверки он появится в каталоге.</p>
+          </div>
+          <a class="catalog-primary-link" href="index.html">Открыть основной маршрут <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="catalog-section" aria-labelledby="published-title">
+          <div class="catalog-section-heading">
+            <div>
+              <p class="section-kicker">Публичный каталог</p>
+              <h2 id="published-title">Опубликованные маршруты</h2>
+            </div>
+            <span class="catalog-count" id="route-count" aria-live="polite">—</span>
+          </div>
+          <div class="route-catalog" id="route-catalog" aria-live="polite">
+            <p class="catalog-loading">Загружаем маршруты…</p>
+          </div>
+        </section>
+
+        <section class="submit-section" id="submit-route" aria-labelledby="submit-title">
+          <div class="submit-intro">
+            <p class="section-kicker">Для посетителей</p>
+            <h2 id="submit-title">Предложить свой маршрут</h2>
+            <p>Расскажите о направлении и точках пути. Заявка сохранится со статусом «на модерации»: она не будет видна в каталоге, пока её не проверит владелец сайта.</p>
+            <p class="submit-note">Контакт нужен только для уточнения заявки и не показывается посетителям.</p>
+          </div>
+          <form class="route-form" id="submission-form">
+            <div class="form-grid">
+              <label class="form-field form-field-wide">
+                <span>Название маршрута *</span>
+                <input id="submission-title" name="title" type="text" required minlength="2" maxlength="160" placeholder="Например, Чебоксары → Сатка" />
+              </label>
+              <label class="form-field">
+                <span>Начало *</span>
+                <input id="submission-origin" name="origin" type="text" required minlength="2" maxlength="120" placeholder="Город или место" />
+              </label>
+              <label class="form-field">
+                <span>Конец *</span>
+                <input id="submission-destination" name="destination" type="text" required minlength="2" maxlength="120" placeholder="Город или место" />
+              </label>
+              <label class="form-field form-field-wide">
+                <span>Описание *</span>
+                <textarea id="submission-description" name="description" required minlength="10" maxlength="5000" rows="4" placeholder="Что интересного находится по пути, для кого этот маршрут"></textarea>
+              </label>
+              <label class="form-field form-field-wide">
+                <span>Точки маршрута</span>
+                <textarea id="submission-stops" name="stops" rows="4" maxlength="3000" placeholder="Каждую точку с новой строки. Если не указать, будут использованы начало и конец."></textarea>
+              </label>
+              <label class="form-field">
+                <span>Расстояние, км</span>
+                <input id="submission-distance" name="distance_km" type="number" min="0.1" max="20000" step="0.1" placeholder="Например, 320" />
+              </label>
+              <label class="form-field">
+                <span>Примерное время в пути</span>
+                <input id="submission-duration" name="duration" type="text" maxlength="80" placeholder="Например, 6 ч 30 мин" />
+              </label>
+              <label class="form-field">
+                <span>Ваше имя</span>
+                <input id="submission-author" name="author_name" type="text" maxlength="120" placeholder="Необязательно" />
+              </label>
+              <label class="form-field">
+                <span>Контакт для связи</span>
+                <input id="submission-contact" name="contact" type="text" maxlength="200" placeholder="Email, Telegram или телефон" />
+              </label>
+              <label class="form-field form-field-wide">
+                <span>Ссылка на подробное описание</span>
+                <input id="submission-details-url" name="details_url" type="text" maxlength="500" placeholder="https://… или ./route.html" />
+              </label>
+              <label class="form-field form-field-wide">
+                <span>Ссылка на GPX/KML/CSV</span>
+                <input id="submission-export-url" name="export_url" type="text" maxlength="500" placeholder="https://… или ./routes/route.gpx" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="form-submit" id="submission-submit" type="submit">Отправить на модерацию</button>
+              <p class="form-status" id="submission-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>URALE / ROADBOOK</span>
+        <span>Маршруты проверяются перед публикацией</span>
+        <span class="footer-links"><a href="index.html">Основной маршрут</a> · <a href="admin.html">Админ-панель</a></span>
+      </footer>
+    </div>
+    <script src="catalog.js?v=20261219-multiroute1"></script>
+  </body>
+</html>

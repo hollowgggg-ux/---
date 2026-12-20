@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">Локальная схематичная сетка</title>
+  <desc id="desc">Собственный фон roadbook без внешних тайлов. Это не карта дорог и не данные OpenStreetMap.</desc>
+  <defs>
+    <pattern id="minor-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e1e8e2" stroke-width="1"/>
+    </pattern>
+    <pattern id="major-grid" width="200" height="200" patternUnits="userSpaceOnUse">
+      <rect width="200" height="200" fill="url(#minor-grid)"/>
+      <path d="M 200 0 L 0 0 0 200" fill="none" stroke="#d5e0d7" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="#edf1eb"/>
+  <rect width="1200" height="800" fill="url(#major-grid)"/>
+</svg>
